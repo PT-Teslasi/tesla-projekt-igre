@@ -5,7 +5,7 @@
    opis   = tekst u kutiji "O igri" na stranici igre
 */
 var IGRE = [
-    { id: 'zmija', naziv: 'Zmija', zanr: 'Arkada', rang: 1, igraca: 48200, igracaTekst: '48,2K',
+    { id: 'munja', naziv: 'Munja', zanr: 'Arkada', rang: 1, igraca: 48200, igracaTekst: '48,2K',
       opis: 'Vodi zmiju kroz polje, skupljaj poene i izbegavaj sudar. Svaki zalogaj je brži od prethodnog. Pokušaj da obaraš rekord.' },
     { id: 'sah-klasik', naziv: 'Šah klasik', zanr: 'Strategija', rang: 2, igraca: 41700, igracaTekst: '41,7K',
       opis: 'Klasičan šah protiv računara ili prijatelja. Planiraj poteze unapred i matiraj protivnika pre nego što on matira tebe.' },

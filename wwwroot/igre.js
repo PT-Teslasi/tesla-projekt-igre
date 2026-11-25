@@ -20,7 +20,8 @@
         lista.forEach(function (igra) {
             var a = document.createElement('a');
             a.className = 'game-card';
-            a.href = 'igra.html?igra=' + encodeURIComponent(igra.id);
+            //a.href = 'igra.html?igra=' + encodeURIComponent(igra.id);
+            a.href = 'games/' + encodeURIComponent(igra.id) + '/index.html';
 
             var slika = document.createElement('div');
             slika.className = 'game-image';

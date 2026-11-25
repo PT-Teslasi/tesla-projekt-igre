@@ -1,0 +1,42 @@
+{
+  "game": "Tesla Munja",
+  "version": "1.0-demo",
+  "grid": { "reels": 5, "rows": 3, "note": "Redovi: 0 = gore, 1 = sredina, 2 = dole. Kolone/valjci: 0..4 sleva nadesno." },
+  "bet": {
+    "levels_rsd": [10, 20, 50, 100, 200, 500, 1000],
+    "lines": 10,
+    "per_line_formula": "total_bet / 10"
+  },
+  "paylines": [
+    { "id": 1, "rows": [1, 1, 1, 1, 1], "description": "Prava linija, sredina" },
+    { "id": 2, "rows": [0, 0, 0, 0, 0], "description": "Prava linija, gore" },
+    { "id": 3, "rows": [2, 2, 2, 2, 2], "description": "Prava linija, dole" },
+    { "id": 4, "rows": [0, 1, 2, 1, 0], "description": "V oblik" },
+    { "id": 5, "rows": [2, 1, 0, 1, 2], "description": "Obrnuto V" },
+    { "id": 6, "rows": [0, 0, 1, 2, 2], "description": "Silazna stepenica" },
+    { "id": 7, "rows": [2, 2, 1, 0, 0], "description": "Uzlazna stepenica" },
+    { "id": 8, "rows": [1, 0, 0, 0, 1], "description": "Luk gore" },
+    { "id": 9, "rows": [1, 2, 2, 2, 1], "description": "Luk dole" },
+    { "id": 10, "rows": [0, 1, 1, 1, 0], "description": "Blaga kriva gore" }
+  ],
+  "win_rules": [
+    "Dobitna kombinacija mora da počne na prvom (levom) valjku.",
+    "Simboli moraju biti uzastopni sleva nadesno na istoj liniji, najmanje 3.",
+    "Isplata svake linije = (ukupan ulog / 10) x množilac simbola.",
+    "Dobici sa više linija se sabiraju.",
+    "Za jednu liniju računa se samo najduži niz."
+  ],
+  "symbols": [
+    { "id": 0, "name": "Krug", "color": "#eab800", "weight": 30, "pay": { "3": 2, "4": 5, "5": 10 } },
+    { "id": 1, "name": "Kvadrat", "color": "#ffffff", "weight": 26, "pay": { "3": 2, "4": 5, "5": 12 } },
+    { "id": 2, "name": "Trougao", "color": "#e0457b", "weight": 22, "pay": { "3": 3, "4": 8, "5": 15 } },
+    { "id": 3, "name": "Romb", "color": "#18b0a0", "weight": 16, "pay": { "3": 4, "4": 10, "5": 25 } },
+    { "id": 4, "name": "Zvezda", "color": "#f6a21e", "weight": 10, "pay": { "3": 5, "4": 15, "5": 40 } },
+    { "id": 5, "name": "Munja", "color": "#9b7bff", "weight": 6, "pay": { "3": 10, "4": 30, "5": 100 } }
+  ],
+  "notes": [
+    "Težine (weight) i množioci su samo za demo i NISU usklađeni sa RTP-om.",
+    "Za pravu igru RNG, ishod spina i isplata moraju da se računaju na serveru (sertifikovan RNG), a klijent samo prikazuje rezultat.",
+    "Demo trenutno nema wild ni scatter simbole."
+  ]
+}

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tesla Bet – Tesla Munja</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="wrap">
+ <nav><a href="../../index.html">SPORT</a><a href="#">UŽIVO</a><a href="#">KASINO</a><a class="on" href="../../igre.html">IGRE</a><a href="#">VIRTUELNI</a><a href="#">PROMOCIJE</a></nav>
+ <a class="logo d" href="#"><i>⚡</i>TESLA <b>BET</b></a>
+ <div class="btns"><a class="btn y" href="#">PRIJAVI SE</a><a class="btn" href="#">REGISTRUJ SE</a></div>
+</div></header>
+<div class="tick"><div class="lab">KVOTE DANAS</div><div class="track" id="track"></div></div>
+
+<main class="page"><div class="wrap">
+<div class="stage" id="stage">
+ <div class="top">
+  <a class="back" href="../../igre.html">‹ NAZAD NA IGRE</a>
+  <div class="ttl d">TESLA <span>MUNJA</span></div>
+  <button class="lnk" id="info">LINIJE I ISPLATE</button>
+ </div>
+
+ <div class="mid">
+  <div class="ctl">
+   <button class="cb" id="buy">KUPI KREDIT</button>
+   <button class="spin" id="spin" aria-label="Pokreni igru">SPIN</button>
+   <button class="cb" id="autoBtn">AUTO START</button>
+   <div class="auto" id="autoOpts"><button data-n="10">10</button><button data-n="25">25</button><button data-n="50">50</button><button data-n="100">100</button></div>
+  </div>
+
+  <div class="screen" id="screen" data-s="m">
+   <div class="frame">
+    <div class="reels" id="reels"></div>
+    <svg id="ov" viewBox="0 0 500 300" preserveAspectRatio="none"></svg>
+    <div class="msg" id="msg">Izaberi ulog i pokreni igru</div>
+   </div>
+  </div>
+  <div></div>
+ </div>
+
+ <div class="bot">
+  <div class="grp">
+   <div class="stat"><small>BALANS</small><b id="bal">5.000<span>RSD</span></b></div>
+   <div class="bet" aria-label="Ulog">
+    <button class="sq" id="mn" aria-label="Smanji ulog">−</button>
+    <div class="stat v" style="border:0;padding:0;background:none;min-width:0"><small>ULOG</small><b id="bet">50<span>RSD</span></b></div>
+    <button class="sq" id="pl" aria-label="Povećaj ulog">+</button>
+    <button class="mx" id="mx">MAX</button>
+   </div>
+   <div class="stat"><small>DOBITAK</small><b id="win">0<span>RSD</span></b></div>
+  </div>
+  <div class="sz">
+   <button class="sq" id="snd" aria-label="Zvuk uključen" title="Zvuk"></button>
+   <button class="sq" data-s="s" title="Mali prozor">S</button>
+   <button class="sq on" data-s="m" title="Srednji prozor">M</button>
+   <button class="sq" data-s="l" title="Veliki prozor">L</button>
+   <button class="sq" id="fs" aria-label="Ceo ekran" title="Ceo ekran"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  </div>
+ </div>
+</div>
+</div></main>
+
+<footer><div class="wrap">
+ <div class="fg">
+  <div><a class="logo d" href="#"><i>⚡</i>TESLA <b>BET</b></a><p style="margin-top:14px">Licenciran od strane Uprave za igre na sreću Republike Srbije. Igrajte odgovorno.</p></div>
+  <div><h4>O NAMA</h4><ul><li>Kako radimo</li><li>Karijere</li><li>Kontakt</li></ul></div>
+  <div><h4>POMOĆ</h4><ul><li>FAQ</li><li>Pravila igre</li></ul></div>
+  <div><h4>PRAVNO</h4><ul><li>Uslovi korišćenja</li><li>Politika privatnosti</li><li>Lokacije</li></ul></div>
+ </div>
+ <div class="copy">© 2025 TeslaBet d.o.o. Sva prava zadržana. Demo igra bez pravog novca.</div>
+</div></footer>
+
+<div class="md" id="mBuy"><div class="mb"><h3 class="d">Kupi kredit</h3><p>Demo: kredit se dodaje bez pravog plaćanja.</p>
+ <div class="amts"><button data-a="1000">1.000 RSD</button><button data-a="2000">2.000 RSD</button><button data-a="5000">5.000 RSD</button><button data-a="10000">10.000 RSD</button></div>
+ <button class="btn" data-x>ZATVORI</button></div></div>
+<div class="md" id="mInfo"><div class="mb"><h3 class="d">Linije i isplate</h3><p>10 fiksnih linija, igra se sa leva na desno, najmanje 3 ista simbola. Ulog se deli na 10 linija.</p>
+ <div class="pl" id="plines"></div><table id="pay"></table><br><button class="btn" data-x>ZATVORI</button></div></div>
+
+<script src="script.js"></script>
+</body>
+</html>
