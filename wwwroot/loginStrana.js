@@ -7,7 +7,7 @@
    ============================================================ */
 
 const API_URL = "http://localhost:5000/api/prijava";
-const POCETNA = "/pocetnaStrana/pocetnaStrana.html";
+const POCETNA = "/index.html";
 
 // ---- DOM reference ----
 const unosEl     = document.querySelector("#unos");
