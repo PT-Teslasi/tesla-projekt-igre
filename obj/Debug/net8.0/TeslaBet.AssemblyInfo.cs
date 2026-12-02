@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("TeslaBet")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+044f624a7e0839c67fbaafd579cdc4974448b60e")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+3c3e14fff34c3c34a0a5f559bda02f8dd63b74db")]
 [assembly: System.Reflection.AssemblyProductAttribute("TeslaBet")]
 [assembly: System.Reflection.AssemblyTitleAttribute("TeslaBet")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

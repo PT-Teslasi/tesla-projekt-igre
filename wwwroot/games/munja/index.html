@@ -12,7 +12,10 @@
 <header><div class="wrap">
  <nav><a href="../../index.html">SPORT</a><a href="#">UŽIVO</a><a href="#">KASINO</a><a class="on" href="../../igre.html">IGRE</a><a href="#">VIRTUELNI</a><a href="#">PROMOCIJE</a></nav>
  <a class="logo d" href="#"><i>⚡</i>TESLA <b>BET</b></a>
- <div class="btns"><a class="btn y" href="#">PRIJAVI SE</a><a class="btn" href="#">REGISTRUJ SE</a></div>
+ <div class="btns" id="accountArea">
+    <a class="btn y" href="../../loginStrana.html">PRIJAVI SE</a>
+    <a class="btn" href="../../registracionaStrana.html">REGISTRUJ SE</a>
+</div>
 </div></header>
 <div class="tick"><div class="lab">KVOTE DANAS</div><div class="track" id="track"></div></div>
 
@@ -44,7 +47,7 @@
 
  <div class="bot">
   <div class="grp">
-   <div class="stat"><small>BALANS</small><b id="bal">5.000<span>RSD</span></b></div>
+   <div class="stat"><small>BALANS</small><b id="bal">0<span>RSD</span></b></div>
    <div class="bet" aria-label="Ulog">
     <button class="sq" id="mn" aria-label="Smanji ulog">−</button>
     <div class="stat v" style="border:0;padding:0;background:none;min-width:0"><small>ULOG</small><b id="bet">50<span>RSD</span></b></div>
@@ -81,5 +84,6 @@
  <div class="pl" id="plines"></div><table id="pay"></table><br><button class="btn" data-x>ZATVORI</button></div></div>
 
 <script src="script.js"></script>
+<script src="../../account.js"></script>
 </body>
 </html>

@@ -1,153 +1,405 @@
-using System;
-using System.IO;
-using System.Threading.Tasks;
+#nullable enable
+
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
+using System;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
 
-namespace TeslaBet
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddCors(options =>
 {
-    // Telo JSON zahteva koje salje login.js: { "unos": "...", "sifra": "..." }
-    public class PrijavaZahtev
+    options.AddDefaultPolicy(policy =>
     {
-        public string Unos { get; set; } = "";
-        public string Sifra { get; set; } = "";
+        policy.AllowAnyOrigin()
+              .AllowAnyMethod()
+              .AllowAnyHeader();
+    });
+});
+
+builder.Services.AddResponseCompression();
+
+// Sesije korisnika
+builder.Services.AddDistributedMemoryCache();
+
+builder.Services.AddSession(options =>
+{
+    options.IdleTimeout = TimeSpan.FromHours(12);
+    options.Cookie.HttpOnly = true;
+    options.Cookie.IsEssential = true;
+    options.Cookie.SameSite = SameSiteMode.Lax;
+});
+
+var app = builder.Build();
+
+app.UseResponseCompression();
+app.UseCors();
+
+app.UseSession();
+
+app.UseDefaultFiles();
+app.UseStaticFiles();
+
+// Kreiranje baze i foldera
+Baza.KreirajBazu();
+Directory.CreateDirectory(Baza.FolderKarte);
+
+
+// Pomoćna funkcija: provera prijavljenog korisnika
+int? DohvatiKorisnikId(HttpContext context)
+{
+    return context.Session.GetInt32("KorisnikId");
+}
+
+
+// =============================
+// REGISTRACIJA
+// =============================
+
+app.MapPost("/api/registracija", async (HttpRequest request) =>
+{
+    var form = await request.ReadFormAsync();
+
+    string ime = form["ime"].ToString();
+    string prezime = form["prezime"].ToString();
+    string username = form["username"].ToString();
+    string email = form["email"].ToString();
+    string zemlja = form["zemlja"].ToString();
+    string sifra = form["sifra"].ToString();
+    string potvrda = form["potvrda"].ToString();
+
+    IFormFile? licnaPrednja = form.Files.GetFile("licnaPrednja");
+    IFormFile? licnaZadnja = form.Files.GetFile("licnaZadnja");
+
+    bool saglasnost = form["saglasnost"] == "true";
+
+    if (string.IsNullOrWhiteSpace(ime) ||
+        string.IsNullOrWhiteSpace(prezime) ||
+        string.IsNullOrWhiteSpace(username) ||
+        string.IsNullOrWhiteSpace(email) ||
+        string.IsNullOrWhiteSpace(sifra))
+    {
+        return Results.BadRequest(new { poruka = "Popunite sva obavezna polja." });
     }
 
-    public class Program
+    if (sifra != potvrda)
     {
-        public static void Main(string[] args)
+        return Results.BadRequest(new { poruka = "Lozinke se ne poklapaju." });
+    }
+
+    if (licnaPrednja == null || licnaZadnja == null)
+    {
+        return Results.BadRequest(new { poruka = "Dodajte obe strane dokumenta." });
+    }
+
+    if (!saglasnost)
+    {
+        return Results.BadRequest(new { poruka = "Potrebna je saglasnost." });
+    }
+
+    if (await Baza.ProveriZauzetostAsync(username, email))
+    {
+        return Results.BadRequest(new { poruka = "Korisničko ime ili email već postoje." });
+    }
+
+    string hash = Baza.NapraviHash(sifra, out string salt);
+
+    string prednja = await Baza.SacuvajFajlAsync(licnaPrednja, "prednja");
+    string zadnja = await Baza.SacuvajFajlAsync(licnaZadnja, "zadnja");
+
+    await Baza.UbaciKorisnikaAsync(
+        ime,
+        prezime,
+        username,
+        email,
+        zemlja,
+        hash,
+        salt,
+        prednja,
+        zadnja,
+        saglasnost
+    );
+
+    return Results.Ok(new { poruka = "Registracija je uspešna!" });
+});
+
+
+// =============================
+// PRIJAVA
+// =============================
+
+app.MapPost("/api/prijava", async (
+    PrijavaZahtev zahtev,
+    HttpContext context) =>
+{
+    if (string.IsNullOrWhiteSpace(zahtev.Unos) ||
+        string.IsNullOrWhiteSpace(zahtev.Sifra))
+    {
+        return Results.BadRequest(new { poruka = "Unesite podatke za prijavu." });
+    }
+
+    var korisnik = await Baza.NadjiZaPrijavuAsync(zahtev.Unos);
+
+    if (korisnik == null ||
+        !Baza.ProveriSifru(zahtev.Sifra, korisnik.Hash, korisnik.Salt))
+    {
+        return Results.BadRequest(new { poruka = "Pogrešno korisničko ime ili lozinka." });
+    }
+
+    // Pamćenje korisnika na serveru
+    context.Session.SetInt32("KorisnikId", korisnik.Id);
+
+    return Results.Ok(new
+    {
+        poruka = "Uspešna prijava!",
+        korisnik = new
         {
-            var builder = WebApplication.CreateBuilder(args);
+            username = korisnik.Username,
+            ime = korisnik.Ime
+        }
+    });
+});
 
-            // CORS - dozvoli frontendu (bilo koji port) da zove API
-            builder.Services.AddCors(o => o.AddDefaultPolicy(p =>
-                p.AllowAnyOrigin().AllowAnyHeader().AllowAnyMethod()));
 
-            // Kompresija odgovora (HTML/CSS/JS/JSON) - manji prenos, brze ucitavanje
-            builder.Services.AddResponseCompression();
+// =============================
+// ODJAVA
+// =============================
 
-            var app = builder.Build();
+app.MapPost("/api/odjava", (HttpContext context) =>
+{
+    context.Session.Clear();
 
-            app.UseResponseCompression();
-            app.UseCors();
-            app.UseDefaultFiles();   // / -> wwwroot/index.html
-            app.UseStaticFiles();    // servira wwwroot
+    return Results.Ok(new { poruka = "Uspešno ste se odjavili." });
+});
 
-            // Pripremi bazu i folder za slike pri startu
-            Baza.KreirajBazu();
-            Directory.CreateDirectory(Baza.FolderKarte);
 
-            // ---- API endpoint: REGISTRACIJA (nepromenjen) ----
-            app.MapPost("/api/registracija", async (HttpRequest request) =>
+// =============================
+// PROVERA PRIJAVE
+// =============================
+
+app.MapGet("/api/korisnik", async (HttpContext context) =>
+{
+    int? korisnikId = DohvatiKorisnikId(context);
+
+    if (korisnikId == null)
+        return Results.Unauthorized();
+
+    decimal? balans = await Baza.DohvatiBalansAsync(korisnikId.Value);
+
+    if (balans == null)
+    {
+        context.Session.Clear();
+        return Results.Unauthorized();
+    }
+
+    return Results.Ok(new
+    {
+        prijavljen = true,
+        balans = balans.Value
+    });
+});
+
+
+// =============================
+// BALANS
+// =============================
+
+app.MapGet("/api/balans", async (HttpContext context) =>
+{
+    int? korisnikId = DohvatiKorisnikId(context);
+
+    if (korisnikId == null)
+        return Results.Unauthorized();
+
+    decimal? balans = await Baza.DohvatiBalansAsync(korisnikId.Value);
+
+    if (balans == null)
+        return Results.Unauthorized();
+
+    return Results.Ok(new { balans = balans.Value });
+});
+
+
+// =============================
+// DODAVANJE KREDITA
+// =============================
+
+app.MapPost("/api/kredit", async (
+    KreditZahtev zahtev,
+    HttpContext context) =>
+{
+    int? korisnikId = DohvatiKorisnikId(context);
+
+    if (korisnikId == null)
+        return Results.Unauthorized();
+
+    // Dozvoljeni iznosi kredita
+    int[] dozvoljeniIznosi = { 1000, 2000, 5000, 10000 };
+
+    if (!dozvoljeniIznosi.Contains(zahtev.Iznos))
+    {
+        return Results.BadRequest(new { poruka = "Nevažeći iznos kredita." });
+    }
+
+    decimal? noviBalans = await Baza.DodajKreditAsync(
+        korisnikId.Value,
+        zahtev.Iznos
+    );
+
+    if (noviBalans == null)
+        return Results.Unauthorized();
+
+    return Results.Ok(new
+    {
+        poruka = "Kredit je dodat!",
+        balans = noviBalans.Value
+    });
+});
+
+
+// =============================
+// SLOT SPIN
+// =============================
+
+app.MapPost("/api/spin", async (
+    SpinZahtev zahtev,
+    HttpContext context) =>
+{
+    int? korisnikId = DohvatiKorisnikId(context);
+
+    if (korisnikId == null)
+        return Results.Unauthorized();
+
+    int[] dozvoljeniUlozi = { 10, 20, 50, 100, 200, 500, 1000 };
+
+    if (!dozvoljeniUlozi.Contains(zahtev.Ulog))
+    {
+        return Results.BadRequest(new { poruka = "Nevažeći ulog." });
+    }
+
+    // Simboli i težine iz igre
+    int[] tezine = { 30, 26, 22, 16, 10, 6 };
+
+    // Zadržavamo postojeći način biranja simbola iz igre.
+    int[] IzaberiKolonu()
+    {
+        int[] kolona = new int[3];
+
+        for (int r = 0; r < 3; r++)
+        {
+            int broj = Random.Shared.Next(100);
+            int suma = 0;
+
+            for (int i = 0; i < tezine.Length; i++)
             {
-                try
+                suma += tezine[i];
+
+                if (broj < suma)
                 {
-                    var form = await request.ReadFormAsync();
-
-                    string ime      = form["ime"].ToString().Trim();
-                    string prezime  = form["prezime"].ToString().Trim();
-                    string username = form["username"].ToString().Trim();
-                    string email    = form["email"].ToString().Trim();
-                    string zemlja   = form["zemlja"].ToString().Trim();
-                    string sifra    = form["sifra"].ToString();
-                    string potvrda  = form["potvrda"].ToString();
-                    bool saglasnost = form["saglasnost"].ToString() == "true";
-
-                    var fPrednja = form.Files.GetFile("licnaPrednja");
-                    var fZadnja  = form.Files.GetFile("licnaZadnja");
-
-                    // --- validacija ---
-                    if (string.IsNullOrWhiteSpace(ime) || string.IsNullOrWhiteSpace(prezime))
-                        return Results.BadRequest(new { greska = "Ime i prezime su obavezni." });
-
-                    if (string.IsNullOrWhiteSpace(username) || username.Length < 3)
-                        return Results.BadRequest(new { greska = "Korisnicko ime mora imati bar 3 znaka." });
-
-                    if (string.IsNullOrWhiteSpace(email) || !email.Contains("@") || !email.Contains("."))
-                        return Results.BadRequest(new { greska = "Email nije ispravan." });
-
-                    if (sifra.Length < 8)
-                        return Results.BadRequest(new { greska = "Sifra mora imati bar 8 znakova." });
-
-                    if (sifra != potvrda)
-                        return Results.BadRequest(new { greska = "Sifre se ne poklapaju." });
-
-                    if (fPrednja == null || fZadnja == null)
-                        return Results.BadRequest(new { greska = "Prilozite obe strane licne karte." });
-
-                    if (!saglasnost)
-                        return Results.BadRequest(new { greska = "Morate prihvatiti uslove." });
-
-                    // --- provera zauzetosti (jedan upit u bazu) ---
-                    int zauzeto = await Baza.ProveriZauzetostAsync(username, email);
-
-                    if (zauzeto == Baza.UsernameZauzet)
-                        return Results.Conflict(new { greska = "Korisnicko ime je zauzeto." });
-
-                    if (zauzeto == Baza.EmailZauzet)
-                        return Results.Conflict(new { greska = "Email je vec registrovan." });
-
-                    // --- hash sifre ---
-                    Baza.NapraviHash(sifra, out string hash, out string salt);
-
-                    // --- sacuvaj fajlove ---
-                    string putanjaPrednja = await Baza.SacuvajFajlAsync(fPrednja, username, "prednja");
-                    string putanjaZadnja  = await Baza.SacuvajFajlAsync(fZadnja,  username, "zadnja");
-
-                    // --- upis u bazu ---
-                    await Baza.UbaciKorisnikaAsync(ime, prezime, username, email, zemlja,
-                                              hash, salt, putanjaPrednja, putanjaZadnja);
-
-                    return Results.Ok(new
-                    {
-                        poruka = "Nalog je uspesno napravljen! Licna karta ceka verifikaciju."
-                    });
+                    kolona[r] = i;
+                    break;
                 }
-                catch (Exception ex)
-                {
-                    Console.WriteLine("GRESKA: " + ex.Message);
-                    return Results.Json(new { greska = "Greska na serveru: " + ex.Message },
-                                        statusCode: 500);
-                }
-            });
+            }
+        }
 
-            // ---- API endpoint: PRIJAVA (NOVO) ----
-            app.MapPost("/api/prijava", async (PrijavaZahtev zahtev) =>
-            {
-                try
-                {
-                    string unos  = (zahtev.Unos ?? "").Trim();
-                    string sifra = zahtev.Sifra ?? "";
+        return kolona;
+    }
 
-                    if (unos == "" || sifra == "")
-                        return Results.BadRequest(new { greska = "Unesite korisnicko ime ili email i sifru." });
+    // 5 kolona, 3 reda
+    int[][] rezultat = new int[5][];
 
-                    // Trazimo korisnika po username-u ILI email-u.
-                    // Ista poruka za "nema korisnika" i "pogresna sifra" (ne odajemo sta postoji)
-                    var korisnik = await Baza.NadjiZaPrijavuAsync(unos);
+    for (int c = 0; c < 5; c++)
+    {
+        rezultat[c] = IzaberiKolonu();
+    }
 
-                    if (korisnik == null || !Baza.ProveriSifru(sifra, korisnik.Hash, korisnik.Salt))
-                        return Results.Json(new { greska = "Pogresno korisnicko ime/email ili sifra." },
-                                            statusCode: 401);
+    // Isplate po simbolima i broju pogodaka
+    decimal[][] isplate =
+{
+    new decimal[] { 2, 5, 10 },
+    new decimal[] { 2, 5, 12 },
+    new decimal[] { 3, 8, 15 },
+    new decimal[] { 4, 10, 25 },
+    new decimal[] { 5, 15, 40 },
+    new decimal[] { 10, 30, 100 }
+};
 
-                    return Results.Ok(new
-                    {
-                        poruka = "Uspesna prijava!",
-                        korisnik = new { username = korisnik.Username, ime = korisnik.Ime }
-                    });
-                }
-                catch (Exception ex)
-                {
-                    Console.WriteLine("GRESKA: " + ex.Message);
-                    return Results.Json(new { greska = "Greska na serveru: " + ex.Message },
-                                        statusCode: 500);
-                }
-            });
+    // Iste linije kao u igri
+    int[][] linije =
+    {
+        new[] { 1, 1, 1, 1, 1 },
+        new[] { 0, 0, 0, 0, 0 },
+        new[] { 2, 2, 2, 2, 2 },
+        new[] { 0, 1, 2, 1, 0 },
+        new[] { 2, 1, 0, 1, 2 },
+        new[] { 0, 0, 1, 2, 2 },
+        new[] { 2, 2, 1, 0, 0 },
+        new[] { 1, 0, 0, 0, 1 },
+        new[] { 1, 2, 2, 2, 1 },
+        new[] { 0, 1, 1, 1, 0 }
+    };
 
-            Console.WriteLine("API radi na http://localhost:5000");
-            app.Run("http://localhost:5000");
+    decimal dobitak = 0;
+
+    foreach (int[] linija in linije)
+    {
+        int simbol = rezultat[0][linija[0]];
+        int brojPogodaka = 1;
+
+        for (int c = 1; c < 5; c++)
+        {
+            if (rezultat[c][linija[c]] == simbol)
+                brojPogodaka++;
+            else
+                break;
+        }
+
+        if (brojPogodaka >= 3)
+        {
+            dobitak +=
+                zahtev.Ulog / 10m *
+                isplate[simbol][brojPogodaka - 3];
         }
     }
-}
+
+    dobitak = Math.Round(dobitak, 2);
+
+    // Provera i promena balansa u bazi
+    decimal? noviBalans = await Baza.ObradiSpinAsync(
+        korisnikId.Value,
+        zahtev.Ulog,
+        dobitak
+    );
+
+    if (noviBalans == null)
+    {
+        return Results.BadRequest(new
+        {
+            poruka = "Nemate dovoljno sredstava za ovaj ulog."
+        });
+    }
+
+    return Results.Ok(new
+    {
+        rezultat,
+        dobitak,
+        balans = noviBalans.Value
+    });
+});
+
+
+app.Run("http://localhost:5000");
+
+
+// =============================
+// MODELI ZA API ZAHTEVE
+// =============================
+
+public record PrijavaZahtev(string Unos, string Sifra);
+
+public record KreditZahtev(int Iznos);
+
+public record SpinZahtev(int Ulog);

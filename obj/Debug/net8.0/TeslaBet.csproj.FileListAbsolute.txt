@@ -39,11 +39,6 @@ C:\Users\korisnik\Desktop\tesla\tesla-projekt-igre\obj\Debug\net8.0\TeslaBet.Mvc
 C:\Users\korisnik\Desktop\tesla\tesla-projekt-igre\obj\Debug\net8.0\TeslaBet.sourcelink.json
 C:\Users\korisnik\Desktop\tesla\tesla-projekt-igre\obj\Debug\net8.0\staticwebassets.build.json
 C:\Users\korisnik\Desktop\tesla\tesla-projekt-igre\obj\Debug\net8.0\staticwebassets.development.json
-C:\Users\korisnik\Desktop\tesla\tesla-projekt-igre\obj\Debug\net8.0\staticwebassets\msbuild.TeslaBet.Microsoft.AspNetCore.StaticWebAssets.props
-C:\Users\korisnik\Desktop\tesla\tesla-projekt-igre\obj\Debug\net8.0\staticwebassets\msbuild.build.TeslaBet.props
-C:\Users\korisnik\Desktop\tesla\tesla-projekt-igre\obj\Debug\net8.0\staticwebassets\msbuild.buildMultiTargeting.TeslaBet.props
-C:\Users\korisnik\Desktop\tesla\tesla-projekt-igre\obj\Debug\net8.0\staticwebassets\msbuild.buildTransitive.TeslaBet.props
-C:\Users\korisnik\Desktop\tesla\tesla-projekt-igre\obj\Debug\net8.0\staticwebassets.pack.json
 C:\Users\korisnik\Desktop\tesla\tesla-projekt-igre\obj\Debug\net8.0\scopedcss\bundle\TeslaBet.styles.css
 C:\Users\korisnik\Desktop\tesla\tesla-projekt-igre\obj\Debug\net8.0\TeslaBet.csproj.Up2Date
 C:\Users\korisnik\Desktop\tesla\tesla-projekt-igre\obj\Debug\net8.0\TeslaBet.dll
@@ -51,3 +46,11 @@ C:\Users\korisnik\Desktop\tesla\tesla-projekt-igre\obj\Debug\net8.0\refint\Tesla
 C:\Users\korisnik\Desktop\tesla\tesla-projekt-igre\obj\Debug\net8.0\TeslaBet.pdb
 C:\Users\korisnik\Desktop\tesla\tesla-projekt-igre\obj\Debug\net8.0\TeslaBet.genruntimeconfig.cache
 C:\Users\korisnik\Desktop\tesla\tesla-projekt-igre\obj\Debug\net8.0\ref\TeslaBet.dll
+C:\Users\korisnik\Desktop\tesla\tesla-projekt-igre\bin\Debug\net8.0\TeslaBet.staticwebassets.endpoints.json
+C:\Users\korisnik\Desktop\tesla\tesla-projekt-igre\obj\Debug\net8.0\rpswa.dswa.cache.json
+C:\Users\korisnik\Desktop\tesla\tesla-projekt-igre\obj\Debug\net8.0\rjimswa.dswa.cache.json
+C:\Users\korisnik\Desktop\tesla\tesla-projekt-igre\obj\Debug\net8.0\rjsmrazor.dswa.cache.json
+C:\Users\korisnik\Desktop\tesla\tesla-projekt-igre\obj\Debug\net8.0\rjsmcshtml.dswa.cache.json
+C:\Users\korisnik\Desktop\tesla\tesla-projekt-igre\obj\Debug\net8.0\staticwebassets.build.json.cache
+C:\Users\korisnik\Desktop\tesla\tesla-projekt-igre\obj\Debug\net8.0\staticwebassets.build.endpoints.json
+C:\Users\korisnik\Desktop\tesla\tesla-projekt-igre\obj\Debug\net8.0\swae.build.ex.cache
