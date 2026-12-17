@@ -20,8 +20,28 @@ $("track").innerHTML = tickerHtml + tickerHtml;
 /* ===== Konfiguracija igre (vidi game-config.json) ===== */
 /* Linije: red 0 = gore, 1 = sredina, 2 = dole; kolone 0..4 sleva nadesno */
 const LINES = [
-  [1, 1, 1, 1, 1], [0, 0, 0, 0, 0], [2, 2, 2, 2, 2], [0, 1, 2, 1, 0], [2, 1, 0, 1, 2],
-  [0, 0, 1, 2, 2], [2, 2, 1, 0, 0], [1, 0, 0, 0, 1], [1, 2, 2, 2, 1], [0, 1, 1, 1, 0]
+  [1, 1, 1, 1, 1], // 1: sredina
+  [0, 0, 0, 0, 0], // 2: gore
+  [2, 2, 2, 2, 2], // 3: dole
+  [0, 1, 2, 1, 0], // 4: V
+  [2, 1, 0, 1, 2], // 5: obrnuto V
+  [0, 0, 1, 2, 2], // 6: dijagonala dole
+  [2, 2, 1, 0, 0], // 7: dijagonala gore
+  [1, 0, 0, 0, 1], // 8: plato gore
+  [1, 2, 2, 2, 1], // 9: plato dole
+  [0, 1, 1, 1, 0], // 10: plitko V
+
+  // Novih 10 linija
+  [2, 1, 1, 1, 2], // 11: plitko obrnuto V
+  [0, 0, 1, 0, 0], // 12: gornji red sa zubom dole
+  [2, 2, 1, 2, 2], // 13: donji red sa zubom gore
+  [1, 0, 1, 0, 1], // 14: cik-cak gore
+  [1, 2, 1, 2, 1], // 15: cik-cak dole
+  [0, 1, 0, 1, 0], // 16: W oblik
+  [2, 1, 2, 1, 2], // 17: M oblik
+  [1, 1, 0, 1, 1], // 18: sredina sa vrhom gore
+  [1, 1, 2, 1, 1], // 19: sredina sa vrhom dole
+  [1, 0, 1, 2, 1]  // 20: talas
 ];
 const COLORS = ["#eab800", "#ffffff", "#e0457b", "#18b0a0", "#f6a21e", "#9b7bff"];
 const SHAPES = [
@@ -33,7 +53,14 @@ const SHAPES = [
   '<path d="M14 2 4 14h7l-2 8 11-13h-7z"/>'
 ];
 const symbolSvg = i => `<svg viewBox="0 0 24 24" fill="${COLORS[i]}">${SHAPES[i]}</svg>`;
-const PAY = [[2, 5, 10], [2, 5, 12], [3, 8, 15], [4, 10, 25], [5, 15, 40], [10, 30, 100]]; /* isplate za 3, 4, 5 simbola */
+const PAY = [
+  [10, 25, 60],   // krug
+  [12, 30, 70],   // kvadrat
+  [18, 45, 90],   // trougao
+  [25, 60, 150],  // dijamant
+  [30, 90, 250],  // zvezda
+  [60, 180, 600]  // munja
+]; /* isplate za 3, 4, 5 simbola */
 const WEIGHTS = [30, 26, 22, 16, 10, 6];
 const BETS = [10, 20, 50, 100, 200, 500, 1000];
 

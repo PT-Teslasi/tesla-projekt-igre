@@ -280,17 +280,17 @@ app.MapPost("/api/spin", async (
         return Results.BadRequest(new { poruka = "Nevažeći ulog." });
     }
 
-    // Simboli i težine iz igre
+    // Simboli i težine (zbir je 110!)
     int[] tezine = { 30, 26, 22, 16, 10, 6 };
+    int ukupnaTezina = tezine.Sum();
 
-    // Zadržavamo postojeći način biranja simbola iz igre.
     int[] IzaberiKolonu()
     {
         int[] kolona = new int[3];
 
         for (int r = 0; r < 3; r++)
         {
-            int broj = Random.Shared.Next(100);
+            int broj = Random.Shared.Next(ukupnaTezina);
             int suma = 0;
 
             for (int i = 0; i < tezine.Length; i++)
@@ -316,18 +316,18 @@ app.MapPost("/api/spin", async (
         rezultat[c] = IzaberiKolonu();
     }
 
-    // Isplate po simbolima i broju pogodaka
+    // Nove isplate za RTP ~92.15%
     decimal[][] isplate =
-{
-    new decimal[] { 2, 5, 10 },
-    new decimal[] { 2, 5, 12 },
-    new decimal[] { 3, 8, 15 },
-    new decimal[] { 4, 10, 25 },
-    new decimal[] { 5, 15, 40 },
-    new decimal[] { 10, 30, 100 }
-};
+    {
+        new decimal[] { 10, 25, 60 },   // Krug
+        new decimal[] { 12, 30, 70 },   // Kvadrat
+        new decimal[] { 18, 45, 90 },   // Trougao
+        new decimal[] { 25, 60, 150 },  // Romb
+        new decimal[] { 30, 90, 250 },  // Zvezda
+        new decimal[] { 60, 180, 600 }  // Munja
+    };
 
-    // Iste linije kao u igri
+    // Svih 20 linija (iste kao u frontend JS)
     int[][] linije =
     {
         new[] { 1, 1, 1, 1, 1 },
@@ -339,7 +339,17 @@ app.MapPost("/api/spin", async (
         new[] { 2, 2, 1, 0, 0 },
         new[] { 1, 0, 0, 0, 1 },
         new[] { 1, 2, 2, 2, 1 },
-        new[] { 0, 1, 1, 1, 0 }
+        new[] { 0, 1, 1, 1, 0 },
+        new[] { 2, 1, 1, 1, 2 },
+        new[] { 0, 0, 1, 0, 0 },
+        new[] { 2, 2, 1, 2, 2 },
+        new[] { 1, 0, 1, 0, 1 },
+        new[] { 1, 2, 1, 2, 1 },
+        new[] { 0, 1, 0, 1, 0 },
+        new[] { 2, 1, 2, 1, 2 },
+        new[] { 1, 1, 0, 1, 1 },
+        new[] { 1, 1, 2, 1, 1 },
+        new[] { 1, 0, 1, 2, 1 }
     };
 
     decimal dobitak = 0;
@@ -360,7 +370,7 @@ app.MapPost("/api/spin", async (
         if (brojPogodaka >= 3)
         {
             dobitak +=
-                zahtev.Ulog / 10m *
+                zahtev.Ulog / (decimal)linije.Length *
                 isplate[simbol][brojPogodaka - 3];
         }
     }
